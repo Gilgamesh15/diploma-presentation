@@ -1,0 +1,32 @@
+BEFORE DOING ANYTING PLESAE
+
+THESE ARE SOME THOUGHTS I DERIVED WHEN TALKING WITH ANOTHER AGENT WE WANNA MDOIGY THE PRESENTION A BIT BECASUE OF THAT. 
+
+START OF SYNOPSYS WITH OTHER AGENT
+We want to change the presentation so it carries the idea and motivation behind the whole thing.
+
+My idea of creativity. We want it to say that creativity comes not from being novel, but from being able to understand the underlying language at a specific level. That level isn't as granular as single letters or lower, and isn't as high as only whole words or whole sentences. It lets us recombine what we use to communicate in a way that looks like what we call creativity. It's like Lego blocks with specific properties: not tiny like sand, but not the whole thing either, so recombining them gives the most interesting results. Books are similar: their themes are very common, but the specific combination is unique.
+
+The toddler comparison. When you teach a toddler a language, it can do what we perceive as creativity. AI apparently cannot, since with each generation the rare cases disappear.
+
+Flattening. We want to show that AI progressively flattens itself. It doesn't produce more creative output. It removes the special cases instead of generating more of them, and gets more generic, which is the antithesis of creativity.
+
+The meat grinder. If you run meat through a grinder many times and the chunks get smaller, the grinder is doing something to them. Likewise, if feeding AI its own output makes it more generic each time, AI is doing something to its inputs. Otherwise, it could conceivably get more creative by retraining on its own data.
+
+The motivation. My intuition is that AI has not yet broken through the barrier of understanding language well enough to avoid normalizing its output into the same generic slop. We are not saying this is proven. It is why I started the whole thing.
+
+The graph. We want it to be understandable, because I didn't understand it.
+
+The final point. How will AI develop? Will the exponential curve keep up? Or will relying so much on AI-generated data, instead of writing things manually, produce an unexpected bottleneck that is hard or impossible to counter and stalls AI's progress?
+
+END OF SYNOPSYS WITH OTHER AGENT
+
+CATEGORICALLY DONT TREAT THIS AS THINGS THAT YOU NEED TO DO IN THE WAY IT WAS DECRIBED. THEY DESCRIE INTENT BUT FOR EXAMPLE MEAT GRINDER OR TODDLER ANALOGIES SIMPLY SHOULD BE DECIDDD THAT THEY ARE NOT APPROVIATE FOR THIS PRESENTATION AND SHOULDNT BE ADDED FOR OBVIOUS REASONS. SAME FOR THE REST. POINT BEING BE INTELLIGNET WITH HOW YOU READ IT ITS A SYNOPSYS OF MY THOUGHTS NOT STH THAT SHOULD BE IMPLENTED EXACTLY AS I SAID IT PROORITY SHOULD BE TO MAKE THE PRESETNION MORE INTERESTING AND MORE FAITFULL TO MY ACTUAL THOUGHTS.
+
+LAST THING THE SECOND TO LAST SLIDE THAT MENTIONS PILOT. DESCRIBE IT DIFFERENTLY IT SOUNDS VERY DEFEATIST IN THE WAY YOU DESCRIBED IT. IN ACTUALLITY WHAT WE HAVE IS A READY TO TEST SETUP THAT AS SOON AS WE ARE GIVEN ACCESS TO GRANTS OF LAB MASHINES THAT CAN RUN THIS SETUP ON PROPER COMPUTERS IT WILL RUN ALL THE TRAININGS FROM WHUCH WE WIL ALREAY BE ABLE TO START ANALYSING RESUTS.
+
+LASTLY THINK ABOUT SPLITTING THE SLIDES THAT MENTION SYNTETHIC PERCENTAGES THEN GNERATIONS THEN ONE WITH REPLACE VS ACCUMULATE INTO ONE EACH SLIDE WITH SOME NICE GRAPHIC SHOWN. 
+
+THOUGH THE PRESENTAION YOU ARE MENTINING RUNNING IT ON FOR EXAMPLE DIFFERENT RANKS BUT LIKE THATS NOT REALLY DECIDEDD FOR SURE IT DEPENDS ON WHAT RESOURCES WILL BE GIVEN 
+
+ANOTHER THING THE SLIDE WITH QLORA  MAP THE ONE WITH THE 0.76 NUMBER THAT IS KINDA BAD IN TERMS OF ITS NOT REALLY SHOWING ON THE GRAPHIC THE ONE SHOWING THE W TIMES THE TWO MNATRIXES AN ACCURATE SIMPLIFIED OFC DEPICTION OF FOR EXAMPLE OUR TOTAL OF 7 MATRIXES THE LORA IS ATACHED TO THE QKV AND THE OTHERS WHICH IT COULD WHICH OULD MAKE THE PRESENTION MORE INTERSTING

@@ -1,4 +1,4 @@
-// Builds model-collapse-lora.pptx. Content source: plan-slajdow.md and docs/experimental-design.md.
+// Builds model-collapse-lora.pptx. Content source: plan-slajdow.md, prompt.txt and docs/experimental-design.md.
 // Diagrams are native shapes (no images, no pptx charts) so they stay editable after a Google Slides import.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -32,10 +32,8 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 × 5.625 in
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "Model collapse under LoRA";
-pres.author = "Michał Rawski";
 const C = pres.SchemeColor;
 const S = pres.ShapeType;
-const W = 10;
 
 const titlePh = (color) => ({
 	placeholder: {
@@ -83,23 +81,21 @@ function slide(master, title, notes) {
 
 // 1. Title
 {
-	const s = slide("DARK", null, "Title. 20 seconds: who I am, what the thesis is about in one sentence.");
+	const s = slide("DARK", null, "Title, 20 seconds: what the thesis is about in one sentence.");
 	txt(s, "ENGINEERING THESIS · AGH UNIVERSITY OF KRAKOW", { x: 0.6, y: 0.7, w: 6, h: 0.3, fontSize: 11, color: C.accent3, bold: true, charSpacing: 2 });
 	txt(s, "What happens when language models learn from language models?", { x: 0.6, y: 1.2, w: 5.6, h: 2.0, fontSize: 34, bold: true, color: C.background1 });
 	txt(s, "Empirical Analysis of Degradation of Language Models Trained on AI-Generated Data Using Low-Rank Adaptation",
 		{ x: 0.6, y: 3.35, w: 5.4, h: 0.7, fontSize: 13, color: C.accent4 });
 	[[1.0, 0.55], [0.6, 0.95], [0.32, 1.7]].forEach(([sigma, ps], i) =>
-		histogram(s, { x: 6.7 + i * 0.0, y: 0.9 + i * 1.45, w: 2.7, h: 1.15, sigma, peakScale: ps * 0.55 }));
-	txt(s, "gen 0", { x: 9.45, y: 1.85, w: 0.5, h: 0.2, fontSize: 9, color: C.accent4 });
-	txt(s, "gen 2", { x: 9.45, y: 3.3, w: 0.5, h: 0.2, fontSize: 9, color: C.accent4 });
-	txt(s, "gen 5", { x: 9.45, y: 4.75, w: 0.5, h: 0.2, fontSize: 9, color: C.accent4 });
+		histogram(s, { x: 6.7, y: 0.9 + i * 1.45, w: 2.7, h: 1.15, sigma, peakScale: ps * 0.55 }));
+	["gen 0", "gen 2", "gen 5"].forEach((t, i) => txt(s, t, { x: 9.45, y: 1.85 + i * 1.45, w: 0.5, h: 0.2, fontSize: 9, color: C.accent4 }));
 }
 
 // 2. Hook: the loop
 {
 	const s = slide("DARK", null,
-		"This loop is already closed: a growing share of web text is machine-written, and the next models are trained on the web. " +
-		"The question is no longer whether this happens, but what breaks and how fast.");
+		"40 seconds. This loop is already closed: a growing share of web text is machine-written, and the next models are trained on the web. " +
+		"So the question is what this does to the models.");
 	txt(s, "The next models will learn from an internet that earlier models wrote.", { x: 0.6, y: 1.5, w: 4.2, h: 2.2, fontSize: 30, bold: true, color: C.background1 });
 	txt(s, "This loop is already closed.", { x: 0.6, y: 3.9, w: 4.2, h: 0.4, fontSize: 16, italic: true, color: C.accent3 });
 	const nodes = [
@@ -118,55 +114,128 @@ function slide(master, title, notes) {
 	arrow(s, 6.05, 2.25, 6.5, 1.4, C.background1);
 }
 
-// 3. Model collapse
+// 3. Creativity: common pieces in, unique combinations out
 {
-	const s = slide("CONTENT", "Trained on its own output, a model loses its rare cases, one generation at a time",
-		"Shumailov et al., Nature 2024: models fine-tuned recursively on their own text. The rare words and unusual answers go first; " +
-		"the drop in quality becomes visible only later. Keep this picture in mind: it comes back when I talk about how I measure collapse.");
-	[["Generation 0", 1.0, 0.5], ["Generation 2", 0.62, 0.5], ["Generation 5", 0.33, 0.5]].forEach(([label, sigma, ps], i) => {
-		const x = 0.6 + i * 3.1;
-		histogram(s, { x, y: 1.75, w: 2.6, h: 2.3, sigma, peakScale: ps * 0.6 });
-		txt(s, label, { x, y: 4.15, w: 2.6, h: 0.3, fontSize: 14, bold: true, align: "center" });
-		if (i < 2) arrow(s, x + 2.68, 2.9, x + 3.02, 2.9, C.accent2, 2);
-	});
-	box(s, { x: 0.6, y: 4.68, w: 0.18, h: 0.18, fill: { color: C.accent3 } });
-	txt(s, "rare cases (distribution tails)", { x: 0.85, y: 4.65, w: 3, h: 0.25, fontSize: 11, color: C.accent4 });
-	txt(s, "Illustration after Shumailov et al., Nature 2024; not my data", { x: 5.3, y: 4.65, w: 4.1, h: 0.25, fontSize: 10, italic: true, color: C.accent4, align: "right" });
+	const s = slide("CONTENT", "Creativity is turning common pieces into combinations nobody has made before",
+		"50 seconds. The pieces we communicate with are not unique: the same words, themes and ideas appear everywhere. " +
+		"Books share their themes, yet each specific combination is new. To me, that is creativity: understanding common inputs well enough " +
+		"to build unique outputs from them. Models retrained on their own text seem to drift the other way, toward the same generic combinations.");
+	const words = { love: C.accent1, loss: C.accent3, home: C.accent5, journey: C.accent6, secret: C.accent4, war: C.accent2 };
+	const cw = 0.72, ch = 0.3, gap = 0.08;
+	const chip = (x, y, w) => {
+		rbox(s, { x, y, w: cw, h: ch, fill: { color: words[w], transparency: 55 } });
+		txt(s, w, { x, y, w: cw, h: ch, fontSize: 10, bold: true, align: "center", valign: "middle" });
+	};
+	const line = (x, y, ws) => ws.forEach((w, k) => chip(x + k * (cw + gap), y, w));
+	const row = (y, head, sub, color, proc, outs, caption) => {
+		txt(s, head, { x: 0.5, y: y + 0.1, w: 1.5, h: 0.6, fontSize: 15, bold: true, color });
+		txt(s, sub, { x: 0.5, y: y + 0.72, w: 1.4, h: 0.45, fontSize: 10, color: C.accent4 });
+		line(2.0, y + 0.18, ["love", "loss", "home"]);
+		line(2.0, y + 0.58, ["journey", "secret", "war"]);
+		arrow(s, 4.4, y + 0.53, 4.72, y + 0.53, C.text1, 1.5);
+		rbox(s, { x: 4.8, y: y + 0.15, w: 1.35, h: 0.76, fill: { color } });
+		txt(s, proc, { x: 4.8, y: y + 0.15, w: 1.35, h: 0.76, fontSize: 11, bold: true, color: C.background1, align: "center", valign: "middle" });
+		arrow(s, 6.2, y + 0.53, 6.52, y + 0.53, C.text1, 1.5);
+		outs.forEach((ws, i) => line(6.65, y + i * (ch + gap), ws));
+		txt(s, caption, { x: 6.65, y: y + 1.12, w: 2.4, h: 0.25, fontSize: 10, bold: true, color });
+	};
+	box(s, { x: 0.35, y: 1.45, w: 9.3, h: 1.6, fill: { color: C.accent1, transparency: 92 } });
+	row(1.55, "Creativity", "common pieces in, unique combinations out", C.accent1, "understanding",
+		[["loss", "home", "secret"], ["war", "love", "journey"], ["secret", "journey", "loss"]], "every combination is new");
+	box(s, { x: 0.35, y: 3.2, w: 9.3, h: 1.6, fill: { color: C.accent2, transparency: 92 } });
+	row(3.3, "Model on its own output", "same pieces in, increasingly similar output", C.accent2, "model, trained on own text",
+		[["love", "home", "journey"], ["love", "home", "journey"], ["love", "home", "journey"]], "drifts toward the same combination");
 }
 
-// 4. LoRA
+// 4. Model collapse, with readable axes
+{
+	const s = slide("CONTENT", "A model trained on its own text loses exactly those rare combinations, one generation at a time",
+		"60 seconds. How to read this: each bar is a way of saying something. In the middle are the common, safe phrasings; at the edges, the rare ones. " +
+		"The height is how often the model uses it. Each generation trains on the previous one's text, and the edges disappear first. " +
+		"That is Shumailov et al., Nature 2024. This picture comes back several times.");
+	[["Generation 0", 1.0], ["Generation 2", 0.62], ["Generation 5", 0.33]].forEach(([label, sigma], i) => {
+		const x = 1.0 + i * 2.95;
+		histogram(s, { x, y: 1.85, w: 2.5, h: 2.1, sigma, peakScale: 0.3 });
+		txt(s, "common", { x: x + 0.75, y: 4.0, w: 1.0, h: 0.22, fontSize: 9, color: C.accent4, align: "center" });
+		txt(s, "rare", { x, y: 4.0, w: 0.5, h: 0.22, fontSize: 9, color: C.accent3, bold: true });
+		txt(s, "rare", { x: x + 2.0, y: 4.0, w: 0.5, h: 0.22, fontSize: 9, color: C.accent3, bold: true, align: "right" });
+		txt(s, label, { x, y: 4.28, w: 2.5, h: 0.3, fontSize: 14, bold: true, align: "center" });
+		if (i < 2) arrow(s, x + 2.55, 3.0, x + 2.9, 3.0, C.accent2, 2);
+	});
+	txt(s, "how often the model says it", { x: -0.55, y: 2.75, w: 2.2, h: 0.3, fontSize: 10, color: C.accent4, rotate: 270, align: "center" });
+	txt(s, "← ways of saying something →", { x: 1.0, y: 4.62, w: 2.5, h: 0.25, fontSize: 10, color: C.accent4, align: "center" });
+	txt(s, "orange = rare phrasings: they vanish first", { x: 4.3, y: 4.62, w: 3.5, h: 0.25, fontSize: 11, bold: true, color: C.accent3 });
+	txt(s, "Illustration after Shumailov et al., Nature 2024", { x: 6.9, y: 4.95, w: 2.6, h: 0.22, fontSize: 9, italic: true, color: C.accent4, align: "right" });
+}
+
+// 5. Flattening, and why I started
+{
+	const s = slide("CONTENT", "In principle, retraining on its own output could keep the variety. So far, studies see it shrink",
+		"50 seconds. A system that recombines well could, in principle, learn from its own output and stay just as varied. " +
+		"The studies so far observe the opposite: each round tends to be more generic. That fits the idea that the loop averages the data, " +
+		"but it does not prove why. This is why I started: my intuition, not a result, is that models don't yet handle language well enough " +
+		"to avoid flattening it. The thesis does not answer that; it measures one concrete piece of it.");
+	rbox(s, { x: 0.5, y: 2.05, w: 2.2, h: 0.8, fill: { color: C.text1 } });
+	txt(s, "Train on own output", { x: 0.5, y: 2.05, w: 2.2, h: 0.8, fontSize: 14, bold: true, color: C.background1, align: "center", valign: "middle" });
+	arrow(s, 2.75, 2.3, 3.55, 1.75, C.accent4, 2);
+	arrow(s, 2.75, 2.6, 3.55, 3.15, C.accent4, 2);
+	txt(s, "Possible in principle", { x: 3.7, y: 1.4, w: 3.0, h: 0.3, fontSize: 13, bold: true, color: C.accent1 });
+	txt(s, "variety is preserved", { x: 3.7, y: 1.72, w: 3.0, h: 0.3, fontSize: 12, color: C.accent4 });
+	histogram(s, { x: 6.9, y: 1.3, w: 2.5, h: 0.8, sigma: 1.0, peakScale: 0.3 });
+	txt(s, "What studies observe so far", { x: 3.7, y: 2.95, w: 3.0, h: 0.3, fontSize: 13, bold: true, color: C.accent2 });
+	txt(s, "variety shrinks, output gets more generic", { x: 3.7, y: 3.27, w: 3.0, h: 0.3, fontSize: 12, color: C.accent4 });
+	histogram(s, { x: 6.9, y: 2.85, w: 2.5, h: 0.8, sigma: 0.38, peakScale: 0.3, baseColor: C.accent2 });
+	box(s, { x: 0.5, y: 3.95, w: 9.0, h: 0.85, fill: { color: C.background2 } });
+	txt(s, [
+		{ text: "Why I started:  ", options: { bold: true, color: C.accent2 } },
+		{ text: "is this a limit of how well models handle language? I can't answer that, but I can measure how fast the flattening goes and what slows it." },
+	], { x: 0.75, y: 4.0, w: 8.5, h: 0.75, fontSize: 13, valign: "middle" });
+	txt(s, "Shumailov et al. 2024; Guo et al. 2024; Briesch et al. 2024", { x: 5.4, y: 4.95, w: 4.1, h: 0.22, fontSize: 9, italic: true, color: C.accent4, align: "right" });
+}
+
+// 7. LoRA on seven matrices
 {
 	const { lora, base, pct } = loraShare();
-	const s = slide("CONTENT", "LoRA keeps the model frozen and trains only a small low-rank correction",
-		`Instead of updating the weight matrix W, LoRA learns two thin matrices B and A whose product is added to W. ` +
-		`For my setup, rank 16 on all seven projections, that is ${(lora / 1e6).toFixed(1)} M of ${(base / 1e9).toFixed(2)} B parameters. ` +
-		`It is cheap, so it is how most people fine-tune today, and exactly the path synthetic data will flow through.`);
-	box(s, { x: 0.6, y: 1.65, w: 2.3, h: 2.3, fill: { color: C.background2 }, line: { color: C.accent4, width: 1 } });
-	txt(s, "W", { x: 0.6, y: 2.35, w: 2.3, h: 0.6, fontSize: 36, bold: true, color: C.accent4, align: "center" });
-	txt(s, "frozen · d × d", { x: 0.6, y: 3.0, w: 2.3, h: 0.3, fontSize: 11, color: C.accent4, align: "center" });
-	txt(s, "+", { x: 3.0, y: 2.45, w: 0.45, h: 0.6, fontSize: 32, bold: true, align: "center" });
-	box(s, { x: 3.6, y: 1.65, w: 0.35, h: 2.3, fill: { color: C.accent2 } });
-	txt(s, "B", { x: 3.6, y: 2.5, w: 0.35, h: 0.5, fontSize: 18, bold: true, color: C.background1, align: "center" });
-	txt(s, "×", { x: 4.05, y: 1.6, w: 0.35, h: 0.4, fontSize: 20, bold: true, align: "center" });
-	box(s, { x: 4.5, y: 1.65, w: 2.3, h: 0.35, fill: { color: C.accent2 } });
-	txt(s, "A", { x: 4.5, y: 1.65, w: 2.3, h: 0.35, fontSize: 16, bold: true, color: C.background1, align: "center", valign: "middle" });
-	txt(s, "trained · d × r and r × d, r = 16", { x: 3.6, y: 4.1, w: 3.3, h: 0.3, fontSize: 11, color: C.accent2 });
-	txt(s, `${pct.toFixed(2)}%`, { x: 7.1, y: 1.85, w: 2.5, h: 1.0, fontSize: 54, bold: true, color: C.accent2 });
-	txt(s, "of Llama 3.2 3B's weights are trained", { x: 7.1, y: 2.9, w: 2.4, h: 0.6, fontSize: 14, bold: true });
-	txt(s, `${(lora / 1e6).toFixed(1)} M of ${(base / 1e9).toFixed(2)} B parameters (rank 16, all 7 linear projections)`,
-		{ x: 7.1, y: 3.55, w: 2.4, h: 0.6, fontSize: 11, color: C.accent4 });
+	const s = slide("CONTENT", "LoRA freezes the model and attaches a small trainable side path to each of its seven matrices",
+		`50 seconds. Every transformer layer has four attention matrices (query, key, value, output) and three in the feed-forward part (gate, up, down). ` +
+		`They stay frozen. Next to each, LoRA adds two thin matrices, B times A, and only those are trained. Repeated over all 28 layers, that is ` +
+		`${(lora / 1e6).toFixed(1)} M of ${(base / 1e9).toFixed(2)} B parameters. Cheap, so it is how most people fine-tune today, and exactly the path synthetic data will flow through.`);
+	const group = (x, w, label) => {
+		box(s, { x, y: 1.55, w, h: 2.75, fill: { color: C.background2 } });
+		txt(s, label, { x: x + 0.15, y: 1.65, w: w - 0.3, h: 0.3, fontSize: 13, bold: true });
+	};
+	group(0.5, 3.75, "Attention");
+	group(4.4, 2.9, "Feed-forward (MLP)");
+	const mat = (x, name) => {
+		box(s, { x, y: 2.15, w: 0.7, h: 1.1, fill: { color: C.accent4 } });
+		txt(s, name, { x, y: 2.15, w: 0.7, h: 1.1, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle" });
+		txt(s, "+", { x, y: 3.28, w: 0.7, h: 0.2, fontSize: 12, bold: true, align: "center", color: C.accent2 });
+		box(s, { x: x + 0.12, y: 3.5, w: 0.12, h: 0.55, fill: { color: C.accent2 } });
+		box(s, { x: x + 0.3, y: 3.5, w: 0.3, h: 0.12, fill: { color: C.accent2 } });
+		txt(s, "BA", { x: x + 0.3, y: 3.68, w: 0.35, h: 0.25, fontSize: 9, bold: true, color: C.accent2 });
+	};
+	["q", "k", "v", "o"].forEach((n, i) => mat(0.7 + i * 0.88, n));
+	["gate", "up", "down"].forEach((n, i) => mat(4.6 + i * 0.88, n));
+	txt(s, "× 28 layers", { x: 0.5, y: 4.4, w: 2, h: 0.3, fontSize: 12, bold: true, color: C.accent4 });
+	box(s, { x: 2.6, y: 4.47, w: 0.18, h: 0.18, fill: { color: C.accent4 } });
+	txt(s, "frozen", { x: 2.85, y: 4.43, w: 0.8, h: 0.25, fontSize: 11, color: C.accent4 });
+	box(s, { x: 3.65, y: 4.47, w: 0.18, h: 0.18, fill: { color: C.accent2 } });
+	txt(s, "trained (rank 16)", { x: 3.9, y: 4.43, w: 1.6, h: 0.25, fontSize: 11, color: C.accent2 });
+	txt(s, `${pct.toFixed(2)}%`, { x: 7.6, y: 1.9, w: 2.0, h: 0.8, fontSize: 40, bold: true, color: C.accent2 });
+	txt(s, "of the weights are trained", { x: 7.6, y: 2.7, w: 1.9, h: 0.5, fontSize: 13, bold: true });
+	txt(s, `${(lora / 1e6).toFixed(1)} M of ${(base / 1e9).toFixed(2)} B parameters in Llama 3.2 3B`, { x: 7.6, y: 3.25, w: 1.9, h: 0.6, fontSize: 10, color: C.accent4 });
 }
 
-// 5. The gap
+// 8. The gap
 {
 	const s = slide("CONTENT", "LoRA doesn't stop collapse; nobody has measured the safe dose, or whether adapter size matters",
-		"I am not claiming to discover collapse under LoRA: three recent papers show it. What nobody has isolated is the dose at constant data size, " +
-		"adapter capacity as a controlled variable, code with execution-based tests, and mitigations compared under the same protocol. That is the contribution.");
+		"40 seconds. I am not claiming to discover collapse under LoRA: recent papers show it. What nobody has isolated is the dose at constant data size, " +
+		"adapter capacity as a controlled variable, code checked by running tests, and mitigations compared under one protocol.");
 	const col = (x, head, color, items) => {
 		box(s, { x, y: 1.6, w: 4.3, h: 2.9, fill: { color, transparency: 88 } });
 		txt(s, head, { x: x + 0.3, y: 1.8, w: 3.8, h: 0.4, fontSize: 18, bold: true, color });
 		txt(s, items.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < items.length - 1, paraSpaceAfter: 8 } })),
-			{ x: x + 0.3, y: 2.35, w: 3.8, h: 2.4, fontSize: 13 });
+			{ x: x + 0.3, y: 2.35, w: 3.8, h: 2.0, fontSize: 13 });
 	};
 	col(0.5, "We know", C.accent1, [
 		"QLoRA r = 16 still collapses over 6 generations (Mitchell 2026)",
@@ -175,32 +244,17 @@ function slide(master, title, notes) {
 	]);
 	col(5.2, "We don't know", C.accent2, [
 		"How much synthetic data hurts at constant dataset size",
-		"Whether adapter rank changes the damage",
+		"Whether adapter size changes the damage",
 		"What happens on code, measured by running tests",
 		"Which mitigation works under one protocol",
 	]);
 }
 
-// 6. Four questions
-{
-	const s = slide("CONTENT", "Four questions: how much hurts, how fast it compounds, does adapter size matter, and what helps",
-		"Each tile is one stage of the experiment. They come back on the grid slide and in the hypotheses.");
-	[["01", "Dose", "0 to 100% synthetic data"], ["02", "Generations", "model trains on model, 5 times"],
-		["03", "Capacity", "LoRA rank 4 · 16 · 64"], ["04", "Mitigation", "can we win the loss back?"]].forEach(([n, word, sub], i) => {
-		const x = 0.5 + i * 2.3;
-		rbox(s, { x, y: 1.75, w: 2.1, h: 2.9, fill: { color: i === 3 ? C.accent1 : C.background2 } });
-		const fg = i === 3 ? C.background1 : C.text1;
-		txt(s, n, { x: x + 0.25, y: 1.95, w: 1.6, h: 0.5, fontSize: 28, bold: true, color: i === 3 ? C.background1 : C.accent2 });
-		txt(s, word, { x: x + 0.25, y: 3.0, w: 1.8, h: 0.5, fontSize: 20, bold: true, color: fg });
-		txt(s, sub, { x: x + 0.25, y: 3.55, w: 1.65, h: 0.8, fontSize: 12, color: fg });
-	});
-}
-
-// 7. What stays fixed
+// 9. What stays fixed
 {
 	const s = slide("CONTENT", "Only one factor changes at a time; everything else is identical in every run",
-		"The key detail is the constant dataset size: 10,000 examples in every condition, with synthetic replacing human answers. " +
-		"Otherwise I couldn't tell whether synthetic data hurts or simply less human data hurts. Prompts are always human; only the answers are synthetic.");
+		"40 seconds. Prompts are always human; only the answers are synthetic. The dataset is always 10,000 examples. " +
+		"Otherwise I couldn't tell whether synthetic data hurts or simply less human data hurts.");
 	const steps = [
 		["Human prompts", "oasst1 instructions · Python code", C.accent1],
 		["Mix f% synthetic answers", "N = 10,000, always", C.accent2],
@@ -222,40 +276,79 @@ function slide(master, title, notes) {
 	], { x: 0.75, y: 4.05, w: 8.5, h: 0.65, fontSize: 13, valign: "middle" });
 }
 
-// 8. The grid
+// 10. Step 1: dose
 {
-	const s = slide("CONTENT", "Every cell is a separate adapter, trained with 3 seeds: about 120–150 adapters in total",
-		"Dose-response is 2 tasks × 6 fractions × 3 seeds = 36 adapters. Then recursion over 5 generations, rank 4 and 64, and the mitigations. " +
-		"The minimum that still answers the core questions is 40 adapters, about 40 to 60 GPU-hours; the rest depends on GPU time.");
-	const fr = [0, 10, 25, 50, 75, 100];
-	const gx = 1.75, gy = 1.95, cw = 0.68, ch = 0.75;
-	txt(s, "% synthetic answers →", { x: gx, y: 1.55, w: 4, h: 0.3, fontSize: 11, color: C.accent4 });
-	fr.forEach((f, j) => txt(s, `${f}%`, { x: gx + j * cw, y: gy + 2 * ch + 0.08, w: cw, h: 0.3, fontSize: 11, bold: true, align: "center" }));
-	["General", "Code"].forEach((t, r) => {
-		txt(s, t, { x: 0.5, y: gy + r * ch, w: 1.15, h: ch, fontSize: 13, bold: true, valign: "middle" });
-		fr.forEach((f, j) => {
-			box(s, { x: gx + j * cw + 0.03, y: gy + r * ch + 0.03, w: cw - 0.06, h: ch - 0.06,
-				fill: f === 0 ? { color: C.accent1 } : { color: C.accent2, transparency: Math.round(85 - f * 0.75) } });
-			txt(s, "×3", { x: gx + j * cw, y: gy + r * ch, w: cw, h: ch, fontSize: 11, align: "center", valign: "middle",
-				color: f >= 50 || f === 0 ? C.background1 : C.text1 });
-		});
+	const s = slide("CONTENT", "Step 1: swap human answers for synthetic ones, keeping the dataset the same size",
+		"40 seconds. Six mixtures, from all human to all synthetic. The bar is always the same length: 10,000 examples. " +
+		"Each mixture is trained for two tasks with three seeds, so 36 adapters. This shows how much synthetic data it takes before things break.");
+	const fr = [0, 10, 25, 50, 75, 100], lx = 1.4, bw = 6.6;
+	box(s, { x: lx, y: 1.5, w: 0.2, h: 0.2, fill: { color: C.accent1 } });
+	txt(s, "human answers", { x: lx + 0.28, y: 1.47, w: 1.5, h: 0.25, fontSize: 11 });
+	box(s, { x: lx + 1.9, y: 1.5, w: 0.2, h: 0.2, fill: { color: C.accent2 } });
+	txt(s, "synthetic answers (from the base model)", { x: lx + 2.18, y: 1.47, w: 3.5, h: 0.25, fontSize: 11 });
+	fr.forEach((f, i) => {
+		const y = 1.95 + i * 0.48;
+		txt(s, `${f}%`, { x: 0.5, y, w: 0.75, h: 0.36, fontSize: 14, bold: true, align: "right", valign: "middle", color: f ? C.accent2 : C.accent1 });
+		const hw = bw * (1 - f / 100);
+		if (hw > 0) box(s, { x: lx, y, w: hw, h: 0.36, fill: { color: C.accent1 } });
+		if (f > 0) box(s, { x: lx + hw, y, w: bw - hw, h: 0.36, fill: { color: C.accent2 } });
 	});
-	txt(s, "36 adapters: the dose-response", { x: 0.5, y: 3.95, w: 5.6, h: 0.3, fontSize: 13, bold: true, color: C.accent2 });
-	txt(s, "Minimum viable: 40 adapters, ~40–60 GPU-hours", { x: 0.5, y: 4.3, w: 5.6, h: 0.3, fontSize: 11, color: C.accent4 });
-	[["Recursion", "5 generations · replace vs accumulate", "30–60"], ["Capacity", "rank 4 · 16 · 64, attention-only", "24"],
-		["Mitigations", "filter · human floor · temperature", "30"]].forEach(([h, sub, n], i) => {
-		const y = 1.55 + i * 1.1;
-		box(s, { x: 6.4, y, w: 3.1, h: 0.95, fill: { color: C.background2 } });
-		txt(s, n, { x: 6.55, y, w: 0.9, h: 0.95, fontSize: 20, bold: true, color: C.accent2, valign: "middle" });
-		txt(s, h, { x: 7.45, y: y + 0.12, w: 2.0, h: 0.35, fontSize: 13, bold: true });
-		txt(s, sub, { x: 7.45, y: y + 0.47, w: 2.0, h: 0.4, fontSize: 10 });
-	});
+	txt(s, "always\n10,000\nexamples", { x: lx + bw + 0.2, y: 2.9, w: 1.3, h: 0.9, fontSize: 13, bold: true, color: C.accent4 });
+	txt(s, "2 tasks × 6 mixtures × 3 seeds = 36 adapters", { x: lx, y: 4.9, w: 6, h: 0.3, fontSize: 12, color: C.accent4 });
 }
 
-// 9. Metrics
+// 11. Step 2: generations
+{
+	const s = slide("CONTENT", "Step 2: each generation learns only from the one before",
+		"40 seconds. Generation zero is the adapter trained on human data. It answers the human prompts; generation one trains on those answers, and so on, five times. " +
+		"Underneath is the same picture as before: what I expect to see is the edges disappearing.");
+	const names = ["Gen 0", "Gen 1", "Gen 2", "Gen 3", "Gen 4", "Gen 5"];
+	names.forEach((n, i) => {
+		const x = 0.5 + i * 1.55;
+		rbox(s, { x, y: 1.7, w: 1.2, h: 0.7, fill: { color: i === 0 ? C.accent1 : C.accent2 } });
+		txt(s, n, { x, y: 1.7, w: 1.2, h: 0.7, fontSize: 14, bold: true, color: C.background1, align: "center", valign: "middle" });
+		if (i < 5) arrow(s, x + 1.24, 2.05, x + 1.51, 2.05, C.text1, 1.5);
+		histogram(s, { x: x + 0.05, y: 2.8, w: 1.1, h: 1.15, sigma: 1.0 - i * 0.13, peakScale: 0.32, bars: 13, baseColor: i === 0 ? C.accent1 : C.accent2 });
+	});
+	txt(s, "trained on human data", { x: 0.3, y: 4.1, w: 1.6, h: 0.3, fontSize: 10, color: C.accent1, align: "center" });
+	txt(s, "each trained on the previous generation's answers →", { x: 2.05, y: 4.1, w: 5, h: 0.3, fontSize: 10, color: C.accent2 });
+	txt(s, "Expected picture, not results", { x: 6.9, y: 4.95, w: 2.6, h: 0.22, fontSize: 9, italic: true, color: C.accent4, align: "right" });
+}
+
+// 12. Step 3: replace vs accumulate
+{
+	const s = slide("CONTENT", "Step 3: does keeping older data slow the collapse?",
+		"40 seconds. Two ways to feed the next generation. Replace: only the previous generation's answers. Accumulate: the human data and every earlier generation stay in the pool, " +
+		"and I sample the same 10,000 from it. Same size in both, so only the mix differs. The literature suggests accumulating slows collapse (Gerstgrasser 2024, Kazdan 2025); I test that under LoRA.");
+	const cx = 2.6, cw = 1.6, rh = 1.05;
+	["Gen 1", "Gen 2", "Gen 3", "Gen 4"].forEach((g, j) => txt(s, g, { x: cx + j * cw, y: 1.5, w: cw - 0.2, h: 0.3, fontSize: 12, bold: true, align: "center" }));
+	const row = (y, head, sub) => {
+		txt(s, head, { x: 0.5, y: y + 0.12, w: 1.9, h: 0.35, fontSize: 16, bold: true });
+		txt(s, sub, { x: 0.5, y: y + 0.5, w: 1.9, h: 0.5, fontSize: 10, color: C.accent4 });
+	};
+	row(1.9, "Replace", "only the previous generation");
+	row(3.25, "Accumulate", "everything so far, resampled to the same size");
+	const shade = (k) => Math.max(0, 70 - k * 22);
+	for (let j = 0; j < 4; j++) {
+		const x = cx + j * cw;
+		box(s, { x, y: 1.9, w: cw - 0.2, h: rh, fill: { color: C.accent2, transparency: shade(j) } });
+		txt(s, `Gen ${j} answers`, { x, y: 1.9, w: cw - 0.2, h: rh, fontSize: 10, bold: true, align: "center", valign: "middle", color: C.text1 });
+		const parts = j + 2, ph = rh / parts;
+		for (let p = 0; p < parts; p++) {
+			box(s, { x, y: 3.25 + p * ph, w: cw - 0.2, h: ph - 0.02, fill: p === 0 ? { color: C.accent1 } : { color: C.accent2, transparency: shade(p - 1) } });
+		}
+	}
+	box(s, { x: cx, y: 4.6, w: 0.2, h: 0.2, fill: { color: C.accent1 } });
+	txt(s, "human", { x: cx + 0.28, y: 4.57, w: 0.8, h: 0.25, fontSize: 11 });
+	box(s, { x: cx + 1.1, y: 4.6, w: 0.2, h: 0.2, fill: { color: C.accent2 } });
+	txt(s, "synthetic, darker = later generation", { x: cx + 1.38, y: 4.57, w: 3.2, h: 0.25, fontSize: 11 });
+	txt(s, "every block = 10,000 examples", { x: 6.4, y: 4.57, w: 3.1, h: 0.25, fontSize: 11, bold: true, color: C.accent4, align: "right" });
+}
+
+// 13. Metrics
 {
 	const s = slide("CONTENT", "I measure collapse three ways: surprise at human text, variety of answers, and the task score",
-		"Every metric is compared with the adapter trained on 0% synthetic data, averaged over seeds, with a bootstrap confidence interval. " +
+		"40 seconds. Every metric is compared with the adapter trained on 0% synthetic data, averaged over seeds, with a bootstrap confidence interval. " +
 		"The middle one, variety, is the narrowing histogram from the start of the talk.");
 	const rows = [
 		["Surprise", "Perplexity on held-out human text", "Does the model still expect the way people write?", C.accent1],
@@ -275,12 +368,12 @@ function slide(master, title, notes) {
 	histogram(s, { x: 8.75, y: 2.72, w: 0.85, h: 0.7, sigma: 0.4, peakScale: 0.55, bars: 9, baseColor: C.accent2 });
 }
 
-// 10. Hypotheses
+// 14. Hypothesis
 {
 	const s = slide("CONTENT", "I expect variety to drop before the task score does: benchmarks notice the problem last",
-		"This is a sketch of the hypothesis, not a result. Diversity should start falling early, with a knee around 20 to 30 percent synthetic, " +
-		"while the benchmark score holds until much later. Two more hypotheses: accumulating data instead of replacing it slows collapse, " +
-		"and larger adapters degrade more. All hypotheses and decision rules were written down before any results.");
+		"50 seconds. A sketch of the hypothesis, not a result. Diversity should start falling early, with a knee around 20 to 30 percent synthetic, " +
+		"while the benchmark score holds until much later. I also expect accumulating data to slow collapse compared with replacing it. " +
+		"If resources allow, I will also test whether larger adapters degrade more. All hypotheses and decision rules were written down before any results.");
 	const ox = 0.9, oy = 4.5, aw = 5.4, ah = 2.7;
 	const px = (f) => ox + (f / 100) * aw, py = (v) => oy - v * ah;
 	box(s, { x: px(20), y: oy - ah, w: px(30) - px(20), h: ah, fill: { color: C.accent3, transparency: 70 } });
@@ -298,18 +391,16 @@ function slide(master, title, notes) {
 	rbox(s, { x: ox + 0.15, y: oy - 0.45, w: 1.35, h: 0.32, fill: { color: C.text1 } });
 	txt(s, "HYPOTHESIS", { x: ox + 0.15, y: oy - 0.45, w: 1.35, h: 0.32, fontSize: 10, bold: true, color: C.background1, align: "center", valign: "middle", charSpacing: 1.5 });
 	txt(s, "Also expected", { x: 7.3, y: 1.8, w: 2.3, h: 0.35, fontSize: 14, bold: true });
-	[["Accumulating", "keeping old data slows collapse vs replacing it"], ["Bigger adapters", "rank 64 degrades more than rank 4 at 100%"]].forEach(([h, t], i) => {
-		txt(s, h, { x: 7.3, y: 2.3 + i * 1.05, w: 2.3, h: 0.3, fontSize: 13, bold: true, color: C.accent2 });
-		txt(s, t, { x: 7.3, y: 2.62 + i * 1.05, w: 2.3, h: 0.6, fontSize: 12 });
-	});
+	txt(s, "Accumulating", { x: 7.3, y: 2.3, w: 2.3, h: 0.3, fontSize: 13, bold: true, color: C.accent2 });
+	txt(s, "keeping old data slows collapse vs replacing it", { x: 7.3, y: 2.62, w: 2.3, h: 0.6, fontSize: 12 });
 }
 
-// 11. Mitigation
+// 15. Mitigation
 {
 	const s = slide("CONTENT", "A fix counts only if it wins back at least half of what 100% synthetic data took away",
-		"Two main candidates. A perplexity filter: generate three times more answers and keep the ones the base model finds most natural. " +
-		"It needs no external model, so it is free. And a floor of 20% human data inside every generation. " +
-		"A fix counts if it recovers half the gap on two of the three primary metrics.");
+		"40 seconds. Two candidates. A perplexity filter: generate three times more answers and keep the ones the base model finds most natural; " +
+		"it needs no external model, so it is free. And a floor of 20% human data inside every generation. " +
+		"A fix counts if it recovers half the gap on two of the three main metrics.");
 	const lx = 3.3, full = 5.6;
 	const bars = [
 		["0% synthetic", 1.0, { color: C.accent1 }, null],
@@ -333,46 +424,53 @@ function slide(master, title, notes) {
 	txt(s, "bar lengths illustrative", { x: 0.5, y: 4.9, w: 2.6, h: 0.3, fontSize: 10, italic: true, color: C.accent4, align: "right" });
 }
 
-// 12. Limits and plan
+// 16. Status
 {
-	const s = slide("CONTENT", "One 3B model and two tasks: this tests a mechanism, not every LLM",
-		"Honest limits: one model size, two tasks, synthetic answers but human prompts. The plan goes in this order; the pilot comes first " +
-		"and fixes throughput and the evaluation mode before the full grid.");
-	txt(s, "Limits", { x: 0.5, y: 1.6, w: 3.6, h: 0.4, fontSize: 18, bold: true, color: C.accent2 });
-	txt(s, [
-		"One base model (Llama 3.2 3B)",
-		"Two tasks: instructions and Python code",
-		"Prompts stay human; only answers are synthetic",
-	].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1, paraSpaceAfter: 10 } })),
-		{ x: 0.5, y: 2.15, w: 3.8, h: 2.0, fontSize: 14 });
-	txt(s, "Plan", { x: 4.9, y: 1.6, w: 3, h: 0.4, fontSize: 18, bold: true, color: C.accent1 });
-	const steps = ["Pilot", "Dose", "Generations", "Capacity", "Mitigation"];
-	const tx = 5.15, step = 1.03, ty = 2.75;
-	seg(s, tx, ty, tx + step * 4, ty, C.accent4, 2);
-	steps.forEach((t, i) => {
-		const now = i === 0;
-		s.addShape(S.ellipse, { x: tx + i * step - 0.15, y: ty - 0.15, w: 0.3, h: 0.3, fill: { color: now ? C.accent2 : C.background1 }, line: { color: now ? C.accent2 : C.accent4, width: 2 } });
-		txt(s, t, { x: tx + i * step - 0.5, y: ty + 0.25, w: 1.0, h: 0.3, fontSize: 11, bold: now, align: "center" });
+	const s = slide("CONTENT", "The setup is ready: once lab GPUs are granted, every training run starts and analysis follows",
+		"40 seconds. The whole pipeline, from data preparation through training to evaluation, is built and tested at small scale. " +
+		"It runs unattended from one command per experiment. As soon as I get lab machines, all trainings start, and I can analyse results as they come in. " +
+		"The core set is about 40 adapters, roughly 40 to 60 GPU-hours; extensions depend on the resources. Scope: one 3B model and two tasks, so this tests a mechanism, not every LLM.");
+	const steps = [["Pipeline built and tested", true], ["Lab GPU access", false], ["All training runs", false], ["Analysis", false]];
+	const tx = 1.2, step = 2.4, ty = 2.3;
+	seg(s, tx, ty, tx + step * 3, ty, C.accent4, 2.5);
+	steps.forEach(([t, done], i) => {
+		const x = tx + i * step;
+		s.addShape(S.ellipse, { x: x - 0.28, y: ty - 0.28, w: 0.56, h: 0.56, fill: { color: done ? C.accent1 : C.background1 }, line: { color: done ? C.accent1 : C.accent4, width: 2.5 } });
+		if (done) txt(s, "✓", { x: x - 0.28, y: ty - 0.28, w: 0.56, h: 0.56, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle" });
+		txt(s, t, { x: x - 0.9, y: ty + 0.42, w: 1.8, h: 0.55, fontSize: 13, bold: true, align: "center", color: done ? C.accent1 : C.text1 });
 	});
-	txt(s, "▲ now: pipeline built, pilot runs", { x: tx - 0.15, y: ty + 0.65, w: 3.5, h: 0.3, fontSize: 11, bold: true, color: C.accent2 });
+	box(s, { x: 0.5, y: 3.75, w: 9.0, h: 1.05, fill: { color: C.background2 } });
+	txt(s, [
+		{ text: "Core: ", options: { bold: true, color: C.accent1 } },
+		{ text: "dose-response, generations, one mitigation.   ", options: {} },
+		{ text: "If resources allow: ", options: { bold: true, color: C.accent2 } },
+		{ text: "accumulate vs replace on both tasks, adapter ranks 4 and 64, more mitigations." },
+	], { x: 0.75, y: 3.85, w: 8.5, h: 0.85, fontSize: 13, valign: "middle" });
 }
 
-// 13. Closing
+// 17. Closing: the open question
 {
-	const s = slide("DARK", null, "End on this sentence. No 'thank you' slide; take questions from here.");
-	txt(s, "If synthetic data ends up in fine-tuning, we should know how much is too much, and what to watch to catch it early.",
-		{ x: 0.6, y: 1.3, w: 5.8, h: 2.6, fontSize: 28, bold: true, color: C.background1 });
-	txt(s, "Michał Rawski  ·  AGH University of Krakow", { x: 0.6, y: 4.7, w: 6, h: 0.3, fontSize: 12, color: C.accent4 });
-	histogram(s, { x: 7.0, y: 1.6, w: 2.4, h: 1.2, sigma: 1.0, peakScale: 0.3 });
-	histogram(s, { x: 7.0, y: 3.2, w: 2.4, h: 1.2, sigma: 0.33, peakScale: 0.9, baseColor: C.accent2 });
-	txt(s, "what we keep", { x: 7.0, y: 2.85, w: 2.4, h: 0.25, fontSize: 10, color: C.accent4, align: "center" });
-	txt(s, "what we risk", { x: 7.0, y: 4.45, w: 2.4, h: 0.25, fontSize: 10, color: C.accent4, align: "center" });
+	const s = slide("DARK", null,
+		"30 seconds. The bigger question behind all this: will AI keep improving at its current pace, or will relying on AI-generated text instead of human writing " +
+		"create a bottleneck that is hard to get around? My thesis measures one small piece of that. End here; take questions.");
+	txt(s, "Will AI keep its curve, or will learning from its own output become the bottleneck?",
+		{ x: 0.6, y: 1.3, w: 5.2, h: 2.6, fontSize: 28, bold: true, color: C.background1 });
+	const ox = 6.2, oy = 4.3;
+	seg(s, ox, oy, ox + 3.3, oy, C.accent4, 1);
+	seg(s, ox, oy, ox, 1.2, C.accent4, 1);
+	[[0, 0], [0.5, 0.1], [1.0, 0.3], [1.5, 0.65], [1.8, 1.0]].reduce((a, b) => (seg(s, ox + a[0], oy - a[1], ox + b[0], oy - b[1], C.accent1, 3.5), b));
+	[[1.8, 1.0], [2.3, 1.8], [2.8, 2.9]].reduce((a, b) => (seg(s, ox + a[0], oy - a[1], ox + b[0], oy - b[1], C.accent1, 2.5, "dash"), b));
+	[[1.8, 1.0], [2.3, 1.3], [2.8, 1.4], [3.2, 1.42]].reduce((a, b) => (seg(s, ox + a[0], oy - a[1], ox + b[0], oy - b[1], C.accent2, 2.5, "dash"), b));
+	txt(s, "?", { x: ox + 1.5, y: 1.6, w: 0.6, h: 0.8, fontSize: 40, bold: true, color: C.accent3, align: "center" });
+	txt(s, "keeps climbing", { x: ox + 2.0, y: 1.05, w: 1.5, h: 0.25, fontSize: 10, color: C.accent1, bold: true });
+	txt(s, "data bottleneck", { x: ox + 2.2, y: oy - 1.25, w: 1.5, h: 0.25, fontSize: 10, color: C.accent2, bold: true });
+	txt(s, "time →", { x: ox + 2.5, y: oy + 0.08, w: 0.8, h: 0.25, fontSize: 10, color: C.accent4, align: "right" });
+	txt(s, "capability", { x: ox - 0.15, y: 0.9, w: 1.2, h: 0.25, fontSize: 10, color: C.accent4 });
 }
 
 (async () => {
 	const out = path.join(__dirname, "model-collapse-lora.pptx");
 	await pres.writeFile({ fileName: out });
 	await applyTheme(out, THEME);
-	const { lora, base, pct } = loraShare();
-	console.log(out, { lora, base, pct: pct.toFixed(3) });
+	console.log(out);
 })();
