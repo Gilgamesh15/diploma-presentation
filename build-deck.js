@@ -424,49 +424,53 @@ function slide(master, title, notes) {
 	txt(s, "bar lengths illustrative", { x: 0.5, y: 4.9, w: 2.6, h: 0.3, fontSize: 10, italic: true, color: C.accent4, align: "right" });
 }
 
-// Infrastructure: configs, modules (diploma-thesis/)
+// Infrastructure: configs and plug-in modules (diploma-thesis/)
 {
-	const s = slide("CONTENT", "One settings file defines the whole grid; every run is a single YAML file that resumes where it stopped",
-		"40 seconds. Nothing is set by hand. One settings file lists the grid: tasks, seeds, synthetic shares, generations and regimes. " +
+	const s = slide("CONTENT", "Runs are YAML configs; datasets and metrics are plugins the config picks by name",
+		"50 seconds. One settings file lists the grid: tasks, seeds, synthetic shares, generations and regimes. " +
 		"A script turns it into 48 run configs: 36 dose-response runs and 12 recursion runs of five generations, so 96 adapters in total. " +
-		"One entry point runs a config: for each generation it produces the synthetic answers, trains the adapter and evaluates it. " +
-		"Finished steps are skipped on restart, and every result folder keeps the exact config that produced it. " +
-		"A smoke run on the 1B model, 32 rows and no synthetic data, has already gone through training and the perplexity evaluation.");
-	box(s, { x: 0.5, y: 1.55, w: 3.05, h: 2.45, fill: { color: C.text2 } });
-	txt(s, ".env.experiment", { x: 0.65, y: 1.63, w: 2.8, h: 0.25, fontSize: 9, bold: true, color: C.accent3, fontFace: "Courier New" });
+		"One entry point runs a config: for each generation it produces the synthetic answers, trains the adapter and evaluates it; finished steps are skipped on restart. " +
+		"Datasets and metrics are modules behind two small interfaces. A dataset only has to load conversations; a metric only has to score a model on the test split " +
+		"and return one raw record per item, never a summary. Each is registered under a name, and the config lists those names. " +
+		"Adding a dataset or a metric means one new class and one registry line; the pipeline itself does not change.");
+	box(s, { x: 0.5, y: 1.55, w: 2.75, h: 2.6, fill: { color: C.text2 } });
+	txt(s, "configs/general.yaml", { x: 0.62, y: 1.63, w: 2.55, h: 0.25, fontSize: 9, bold: true, color: C.accent3, fontFace: "Courier New" });
 	txt(s, [
-		"MODEL_ID=…/Llama-3.2-3B-Instruct", "TASKS=\"general code\"", "SEEDS=\"1 2 3\"", "PERCENTAGES=\"0 10 25 50 75 100\"",
-		"GENERATIONS=5", "REGIMES=\"replace accumulate\"", "TRAIN_SIZE=3288",
-	].map((t, i, a) => ({ text: t, options: { breakLine: i < a.length - 1, paraSpaceAfter: 3 } })),
-		{ x: 0.65, y: 1.98, w: 2.85, h: 1.95, fontSize: 9, color: C.background1, fontFace: "Courier New" });
-	arrow(s, 3.6, 2.15, 3.85, 2.15, C.text1, 1.5);
+		"model_id: …3B-Instruct", "train_size: 3288", "seed: 1", "synthetic_fraction: 0.0", "generations: 0",
+		{ t: "dataset: oasst1", hl: true }, { t: "evaluations:", hl: true }, { t: " [perplexity,", hl: true }, { t: "  diversity, ifeval]", hl: true },
+	].map((t, i, arr) => ({ text: t.t ?? t, options: { breakLine: i < arr.length - 1, paraSpaceAfter: 2, ...(t.hl ? { color: C.accent3, bold: true } : {}) } })),
+		{ x: 0.62, y: 1.95, w: 2.6, h: 2.15, fontSize: 9, color: C.background1, fontFace: "Courier New" });
 	const stepBox = (y, head, sub, color) => {
-		rbox(s, { x: 3.9, y, w: 2.0, h: 1.15, fill: { color } });
-		txt(s, head, { x: 4.02, y: y + 0.1, w: 1.8, h: 0.3, fontSize: 11, bold: true, color: C.background1, fontFace: "Courier New" });
-		txt(s, sub, { x: 4.02, y: y + 0.42, w: 1.8, h: 0.7, fontSize: 10.5, color: C.background1 });
+		rbox(s, { x: 3.5, y, w: 1.85, h: 1.2, fill: { color } });
+		txt(s, head, { x: 3.6, y: y + 0.1, w: 1.7, h: 0.3, fontSize: 10.5, bold: true, color: C.background1, fontFace: "Courier New" });
+		txt(s, sub, { x: 3.6, y: y + 0.42, w: 1.7, h: 0.75, fontSize: 10, color: C.background1 });
 	};
-	stepBox(1.55, "make_configs.py", "48 run configs: 36 dose + 12 recursion", C.accent5);
-	arrow(s, 4.9, 2.73, 4.9, 2.83, C.text1, 1.5);
-	stepBox(2.85, "main.py", "per generation: answers → train → evaluate", C.accent1);
-	arrow(s, 5.95, 3.42, 6.25, 3.42, C.text1, 1.5);
-	txt(s, "src/", { x: 6.35, y: 1.5, w: 3.1, h: 0.28, fontSize: 10, bold: true, color: C.accent4, fontFace: "Courier New" });
-	const mods = [
-		["data", "oasst1, CodeSearchNet, synthetic answers, replace / accumulate"],
-		["generation", "answers from the base model or the previous adapter"],
-		["train", "QLoRA, r = 16 on all 7 projections"],
-		["eval", "perplexity, diversity, IFEval, HumanEval+ / MBPP+"],
-	];
-	mods.forEach(([m, d], i) => {
-		const y = 1.85 + i * 0.54;
-		box(s, { x: 6.35, y, w: 3.15, h: 0.46, fill: { color: C.background2 } });
-		txt(s, m, { x: 6.42, y, w: 1.0, h: 0.46, fontSize: 10, bold: true, color: C.accent2, valign: "middle", fontFace: "Courier New" });
-		txt(s, d, { x: 7.42, y, w: 2.03, h: 0.46, fontSize: 9, valign: "middle" });
-	});
-	box(s, { x: 0.5, y: 4.35, w: 9.0, h: 0.6, fill: { color: C.accent1, transparency: 88 } });
+	stepBox(1.55, "make_configs.py", ".env grid → 48 configs, 96 adapters", C.accent5);
+	arrow(s, 4.42, 2.78, 4.42, 2.9, C.text1, 1.5);
+	stepBox(2.95, "main.py", "per generation: answers → train → evaluate", C.accent1);
+	arrow(s, 3.28, 2.15, 3.47, 2.15, C.text1, 1.5);
+	const registry = (y, h, head, proto, items) => {
+		box(s, { x: 5.7, y, w: 3.8, h, fill: { color: C.background2 } });
+		txt(s, head, { x: 5.85, y: y + 0.08, w: 3.5, h: 0.28, fontSize: 11, bold: true, color: C.accent2, fontFace: "Courier New" });
+		txt(s, proto, { x: 5.85, y: y + 0.38, w: 3.5, h: 0.3, fontSize: 10 });
+		let x = 5.85, row = 0;
+		items.forEach((it) => {
+			const w = 0.16 + it.length * 0.085;
+			if (x + w > 9.4) { x = 5.85; row++; }
+			rbox(s, { x, y: y + 0.75 + row * 0.36, w, h: 0.28, fill: { color: C.background1 }, line: { color: C.accent4, width: 0.75 } });
+			txt(s, it, { x, y: y + 0.75 + row * 0.36, w, h: 0.28, fontSize: 9, align: "center", valign: "middle", fontFace: "Courier New" });
+			x += w + 0.08;
+		});
+	};
+	registry(1.55, 1.15, "DATASETS", "load() → conversations", ["oasst1", "code_search_net"]);
+	registry(2.85, 1.45, "EVALUATIONS", "run(model, test) → one raw record per item", ["perplexity", "diversity", "ifeval", "humaneval_plus", "mbpp_plus"]);
+	arrow(s, 5.4, 3.5, 5.67, 3.5, C.text1, 1.5);
+	arrow(s, 5.4, 3.3, 5.67, 2.2, C.text1, 1.5);
+	box(s, { x: 0.5, y: 4.45, w: 9.0, h: 0.5, fill: { color: C.accent1, transparency: 88 } });
 	txt(s, [
-		{ text: "96 adapters in total", options: { bold: true, color: C.accent1 } },
-		{ text: "   ·   every result folder keeps its exact config   ·   smoke run: training and evaluation complete" },
-	], { x: 0.7, y: 4.35, w: 8.6, h: 0.6, fontSize: 11.5, valign: "middle" });
+		{ text: "New dataset or metric = one class + one registry line", options: { bold: true, color: C.accent1 } },
+		{ text: "   ·   the pipeline itself stays unchanged" },
+	], { x: 0.7, y: 4.45, w: 8.6, h: 0.5, fontSize: 11.5, valign: "middle" });
 }
 
 // 16. Status

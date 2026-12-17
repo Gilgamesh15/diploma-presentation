@@ -19,7 +19,7 @@ prelegenta: `build-deck.js` (jedna sekcja na slajd). Uwagi autora: `prompt.txt`.
 | 12 | Trzy miary | 3 wiersze | 0:40 |
 | 13 | Hipoteza: różnorodność spada przed wynikiem w zadaniu | szkic wykresu | 0:50 |
 | 14 | Mitygacja: liczy się odzyskanie połowy straty | paski przed/po | 0:40 |
-| 15 | Infrastruktura (diploma-thesis/): .env.experiment → make_configs.py → 48 configów → main.py; moduły src/; 96 adapterów | config + skrypty + moduły | 0:40 |
+| 15 | Infrastruktura (diploma-thesis/): config YAML → make_configs.py / main.py; zbiory danych i metryki jako wtyczki w rejestrach (DATASETS, EVALUATIONS) | config + skrypty + 2 rejestry | 0:50 |
 | 16 | Setup gotowy: start zaraz po przydziale GPU w labie | oś czasu + core / jeśli zasoby pozwolą | 0:40 |
 | 17 | Otwarte pytanie: czy AI utrzyma krzywą, czy dane z AI staną się wąskim gardłem | rozwidlona krzywa | 0:30 |
 
