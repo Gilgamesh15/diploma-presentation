@@ -118,7 +118,7 @@ function slide(master, title, notes) {
 {
 	const s = slide("CONTENT", "Creativity is turning common pieces into combinations nobody has made before",
 		"50 seconds. The pieces we communicate with are not unique: the same words, themes and ideas appear everywhere. " +
-		"Books share their themes, yet each specific combination is new. To me, that is creativity: understanding common inputs well enough " +
+		"Books share their themes, yet each specific combination is new. Creativity, in this view, is understanding common inputs well enough " +
 		"to build unique outputs from them. Models retrained on their own text seem to drift the other way, toward the same generic combinations.");
 	const words = { love: C.accent1, loss: C.accent3, home: C.accent5, journey: C.accent6, secret: C.accent4, war: C.accent2 };
 	const cw = 0.72, ch = 0.3, gap = 0.08;
@@ -168,12 +168,12 @@ function slide(master, title, notes) {
 	txt(s, "Illustration after Shumailov et al., Nature 2024", { x: 6.9, y: 4.95, w: 2.6, h: 0.22, fontSize: 9, italic: true, color: C.accent4, align: "right" });
 }
 
-// 5. Flattening, and why I started
+// 5. Flattening, and the motivation
 {
 	const s = slide("CONTENT", "In principle, retraining on its own output could keep the variety. So far, studies see it shrink",
 		"50 seconds. A system that recombines well could, in principle, learn from its own output and stay just as varied. " +
 		"The studies so far observe the opposite: each round tends to be more generic. That fits the idea that the loop averages the data, " +
-		"but it does not prove why. This is why I started: my intuition, not a result, is that models don't yet handle language well enough " +
+		"but it does not prove why. The motivation behind this work is an intuition, not a result: models may not yet handle language well enough " +
 		"to avoid flattening it. The thesis does not answer that; it measures one concrete piece of it.");
 	rbox(s, { x: 0.5, y: 2.05, w: 2.2, h: 0.8, fill: { color: C.text1 } });
 	txt(s, "Train on own output", { x: 0.5, y: 2.05, w: 2.2, h: 0.8, fontSize: 14, bold: true, color: C.background1, align: "center", valign: "middle" });
@@ -187,8 +187,8 @@ function slide(master, title, notes) {
 	histogram(s, { x: 6.9, y: 2.85, w: 2.5, h: 0.8, sigma: 0.38, peakScale: 0.3, baseColor: C.accent2 });
 	box(s, { x: 0.5, y: 3.95, w: 9.0, h: 0.85, fill: { color: C.background2 } });
 	txt(s, [
-		{ text: "Why I started:  ", options: { bold: true, color: C.accent2 } },
-		{ text: "is this a limit of how well models handle language? I can't answer that, but I can measure how fast the flattening goes and what slows it." },
+		{ text: "The motivation:  ", options: { bold: true, color: C.accent2 } },
+		{ text: "is this a limit of how well models handle language? That question stays open, but how fast the flattening goes, and what slows it, can be measured." },
 	], { x: 0.75, y: 4.0, w: 8.5, h: 0.75, fontSize: 13, valign: "middle" });
 	txt(s, "Shumailov et al. 2024; Guo et al. 2024; Briesch et al. 2024", { x: 5.4, y: 4.95, w: 4.1, h: 0.22, fontSize: 9, italic: true, color: C.accent4, align: "right" });
 }
@@ -229,7 +229,7 @@ function slide(master, title, notes) {
 // 8. The gap
 {
 	const s = slide("CONTENT", "LoRA doesn't stop collapse; nobody has measured the safe dose, or whether adapter size matters",
-		"40 seconds. I am not claiming to discover collapse under LoRA: recent papers show it. What nobody has isolated is the dose at constant data size, " +
+		"40 seconds. This work does not claim to discover collapse under LoRA: recent papers show it. What nobody has isolated is the dose at constant data size, " +
 		"adapter capacity as a controlled variable, code checked by running tests, and mitigations compared under one protocol.");
 	const col = (x, head, color, items) => {
 		box(s, { x, y: 1.6, w: 4.3, h: 2.9, fill: { color, transparency: 88 } });
@@ -253,11 +253,11 @@ function slide(master, title, notes) {
 // 9. What stays fixed
 {
 	const s = slide("CONTENT", "Only one factor changes at a time; everything else is identical in every run",
-		"40 seconds. Prompts are always human; only the answers are synthetic. The dataset is always 10,000 examples. " +
-		"Otherwise I couldn't tell whether synthetic data hurts or simply less human data hurts.");
+		"40 seconds. Prompts are always human; only the answers are synthetic. The dataset is always 3,288 examples, the whole oasst1 training split; code is cut to the same size. " +
+		"Otherwise there is no way to tell whether synthetic data hurts or simply less human data hurts.");
 	const steps = [
 		["Human prompts", "oasst1 instructions · Python code", C.accent1],
-		["Mix f% synthetic answers", "N = 10,000, always", C.accent2],
+		["Mix f% synthetic answers", "N = 3,288, always", C.accent2],
 		["QLoRA on Llama 3.2 3B", "r = 16 · 3 epochs · fresh adapter", C.accent4],
 		["Same evaluation", "same prompts, seeds, harness", C.accent4],
 	];
@@ -279,7 +279,7 @@ function slide(master, title, notes) {
 // 10. Step 1: dose
 {
 	const s = slide("CONTENT", "Step 1: swap human answers for synthetic ones, keeping the dataset the same size",
-		"40 seconds. Six mixtures, from all human to all synthetic. The bar is always the same length: 10,000 examples. " +
+		"40 seconds. Six mixtures, from all human to all synthetic. The bar is always the same length: 3,288 examples. " +
 		"Each mixture is trained for two tasks with three seeds, so 36 adapters. This shows how much synthetic data it takes before things break.");
 	const fr = [0, 10, 25, 50, 75, 100], lx = 1.4, bw = 6.6;
 	box(s, { x: lx, y: 1.5, w: 0.2, h: 0.2, fill: { color: C.accent1 } });
@@ -293,7 +293,7 @@ function slide(master, title, notes) {
 		if (hw > 0) box(s, { x: lx, y, w: hw, h: 0.36, fill: { color: C.accent1 } });
 		if (f > 0) box(s, { x: lx + hw, y, w: bw - hw, h: 0.36, fill: { color: C.accent2 } });
 	});
-	txt(s, "always\n10,000\nexamples", { x: lx + bw + 0.2, y: 2.9, w: 1.3, h: 0.9, fontSize: 13, bold: true, color: C.accent4 });
+	txt(s, "always\n3,288\nexamples", { x: lx + bw + 0.2, y: 2.9, w: 1.3, h: 0.9, fontSize: 13, bold: true, color: C.accent4 });
 	txt(s, "2 tasks × 6 mixtures × 3 seeds = 36 adapters", { x: lx, y: 4.9, w: 6, h: 0.3, fontSize: 12, color: C.accent4 });
 }
 
@@ -301,7 +301,7 @@ function slide(master, title, notes) {
 {
 	const s = slide("CONTENT", "Step 2: each generation learns only from the one before",
 		"40 seconds. Generation zero is the adapter trained on human data. It answers the human prompts; generation one trains on those answers, and so on, five times. " +
-		"Underneath is the same picture as before: what I expect to see is the edges disappearing.");
+		"Underneath is the same picture as before: the expected outcome is the edges disappearing.");
 	const names = ["Gen 0", "Gen 1", "Gen 2", "Gen 3", "Gen 4", "Gen 5"];
 	names.forEach((n, i) => {
 		const x = 0.5 + i * 1.55;
@@ -319,7 +319,7 @@ function slide(master, title, notes) {
 {
 	const s = slide("CONTENT", "Step 3: does keeping older data slow the collapse?",
 		"40 seconds. Two ways to feed the next generation. Replace: only the previous generation's answers. Accumulate: the human data and every earlier generation stay in the pool, " +
-		"and I sample the same 10,000 from it. Same size in both, so only the mix differs. The literature suggests accumulating slows collapse (Gerstgrasser 2024, Kazdan 2025); I test that under LoRA.");
+		"and the same 3,288 are sampled from it. Same size in both, so only the mix differs. The literature suggests accumulating slows collapse (Gerstgrasser 2024, Kazdan 2025); this is tested under LoRA.");
 	const cx = 2.6, cw = 1.6, rh = 1.05;
 	["Gen 1", "Gen 2", "Gen 3", "Gen 4"].forEach((g, j) => txt(s, g, { x: cx + j * cw, y: 1.5, w: cw - 0.2, h: 0.3, fontSize: 12, bold: true, align: "center" }));
 	const row = (y, head, sub) => {
@@ -342,12 +342,12 @@ function slide(master, title, notes) {
 	txt(s, "human", { x: cx + 0.28, y: 4.57, w: 0.8, h: 0.25, fontSize: 11 });
 	box(s, { x: cx + 1.1, y: 4.6, w: 0.2, h: 0.2, fill: { color: C.accent2 } });
 	txt(s, "synthetic, darker = later generation", { x: cx + 1.38, y: 4.57, w: 3.2, h: 0.25, fontSize: 11 });
-	txt(s, "every block = 10,000 examples", { x: 6.4, y: 4.57, w: 3.1, h: 0.25, fontSize: 11, bold: true, color: C.accent4, align: "right" });
+	txt(s, "every block = 3,288 examples", { x: 6.4, y: 4.57, w: 3.1, h: 0.25, fontSize: 11, bold: true, color: C.accent4, align: "right" });
 }
 
 // 13. Metrics
 {
-	const s = slide("CONTENT", "I measure collapse three ways: surprise at human text, variety of answers, and the task score",
+	const s = slide("CONTENT", "Collapse is measured three ways: surprise at human text, variety of answers, and the task score",
 		"40 seconds. Every metric is compared with the adapter trained on 0% synthetic data, averaged over seeds, with a bootstrap confidence interval. " +
 		"The middle one, variety, is the narrowing histogram from the start of the talk.");
 	const rows = [
@@ -370,10 +370,10 @@ function slide(master, title, notes) {
 
 // 14. Hypothesis
 {
-	const s = slide("CONTENT", "I expect variety to drop before the task score does: benchmarks notice the problem last",
+	const s = slide("CONTENT", "Variety is expected to drop before the task score does: benchmarks notice the problem last",
 		"50 seconds. A sketch of the hypothesis, not a result. Diversity should start falling early, with a knee around 20 to 30 percent synthetic, " +
-		"while the benchmark score holds until much later. I also expect accumulating data to slow collapse compared with replacing it. " +
-		"If resources allow, I will also test whether larger adapters degrade more. All hypotheses and decision rules were written down before any results.");
+		"while the benchmark score holds until much later. Accumulating data is also expected to slow collapse compared with replacing it. " +
+		"If resources allow, a further test is whether larger adapters degrade more. All hypotheses and decision rules were written down before any results.");
 	const ox = 0.9, oy = 4.5, aw = 5.4, ah = 2.7;
 	const px = (f) => ox + (f / 100) * aw, py = (v) => oy - v * ah;
 	box(s, { x: px(20), y: oy - ah, w: px(30) - px(20), h: ah, fill: { color: C.accent3, transparency: 70 } });
@@ -424,13 +424,58 @@ function slide(master, title, notes) {
 	txt(s, "bar lengths illustrative", { x: 0.5, y: 4.9, w: 2.6, h: 0.3, fontSize: 10, italic: true, color: C.accent4, align: "right" });
 }
 
+// Infrastructure: configs, modules (diploma-thesis/)
+{
+	const s = slide("CONTENT", "One settings file defines the whole grid; every run is a single YAML file that resumes where it stopped",
+		"40 seconds. Nothing is set by hand. One settings file lists the grid: tasks, seeds, synthetic shares, generations and regimes. " +
+		"A script turns it into 48 run configs: 36 dose-response runs and 12 recursion runs of five generations, so 96 adapters in total. " +
+		"One entry point runs a config: for each generation it produces the synthetic answers, trains the adapter and evaluates it. " +
+		"Finished steps are skipped on restart, and every result folder keeps the exact config that produced it. " +
+		"A smoke run on the 1B model, 32 rows and no synthetic data, has already gone through training and the perplexity evaluation.");
+	box(s, { x: 0.5, y: 1.55, w: 3.05, h: 2.45, fill: { color: C.text2 } });
+	txt(s, ".env.experiment", { x: 0.65, y: 1.63, w: 2.8, h: 0.25, fontSize: 9, bold: true, color: C.accent3, fontFace: "Courier New" });
+	txt(s, [
+		"MODEL_ID=…/Llama-3.2-3B-Instruct", "TASKS=\"general code\"", "SEEDS=\"1 2 3\"", "PERCENTAGES=\"0 10 25 50 75 100\"",
+		"GENERATIONS=5", "REGIMES=\"replace accumulate\"", "TRAIN_SIZE=3288",
+	].map((t, i, a) => ({ text: t, options: { breakLine: i < a.length - 1, paraSpaceAfter: 3 } })),
+		{ x: 0.65, y: 1.98, w: 2.85, h: 1.95, fontSize: 9, color: C.background1, fontFace: "Courier New" });
+	arrow(s, 3.6, 2.15, 3.85, 2.15, C.text1, 1.5);
+	const stepBox = (y, head, sub, color) => {
+		rbox(s, { x: 3.9, y, w: 2.0, h: 1.15, fill: { color } });
+		txt(s, head, { x: 4.02, y: y + 0.1, w: 1.8, h: 0.3, fontSize: 11, bold: true, color: C.background1, fontFace: "Courier New" });
+		txt(s, sub, { x: 4.02, y: y + 0.42, w: 1.8, h: 0.7, fontSize: 10.5, color: C.background1 });
+	};
+	stepBox(1.55, "make_configs.py", "48 run configs: 36 dose + 12 recursion", C.accent5);
+	arrow(s, 4.9, 2.73, 4.9, 2.83, C.text1, 1.5);
+	stepBox(2.85, "main.py", "per generation: answers → train → evaluate", C.accent1);
+	arrow(s, 5.95, 3.42, 6.25, 3.42, C.text1, 1.5);
+	txt(s, "src/", { x: 6.35, y: 1.5, w: 3.1, h: 0.28, fontSize: 10, bold: true, color: C.accent4, fontFace: "Courier New" });
+	const mods = [
+		["data", "oasst1, CodeSearchNet, synthetic answers, replace / accumulate"],
+		["generation", "answers from the base model or the previous adapter"],
+		["train", "QLoRA, r = 16 on all 7 projections"],
+		["eval", "perplexity, diversity, IFEval, HumanEval+ / MBPP+"],
+	];
+	mods.forEach(([m, d], i) => {
+		const y = 1.85 + i * 0.54;
+		box(s, { x: 6.35, y, w: 3.15, h: 0.46, fill: { color: C.background2 } });
+		txt(s, m, { x: 6.42, y, w: 1.0, h: 0.46, fontSize: 10, bold: true, color: C.accent2, valign: "middle", fontFace: "Courier New" });
+		txt(s, d, { x: 7.42, y, w: 2.03, h: 0.46, fontSize: 9, valign: "middle" });
+	});
+	box(s, { x: 0.5, y: 4.35, w: 9.0, h: 0.6, fill: { color: C.accent1, transparency: 88 } });
+	txt(s, [
+		{ text: "96 adapters in total", options: { bold: true, color: C.accent1 } },
+		{ text: "   ·   every result folder keeps its exact config   ·   smoke run: training and evaluation complete" },
+	], { x: 0.7, y: 4.35, w: 8.6, h: 0.6, fontSize: 11.5, valign: "middle" });
+}
+
 // 16. Status
 {
 	const s = slide("CONTENT", "The setup is ready: once lab GPUs are granted, every training run starts and analysis follows",
-		"40 seconds. The whole pipeline, from data preparation through training to evaluation, is built and tested at small scale. " +
-		"It runs unattended from one command per experiment. As soon as I get lab machines, all trainings start, and I can analyse results as they come in. " +
-		"The core set is about 40 adapters, roughly 40 to 60 GPU-hours; extensions depend on the resources. Scope: one 3B model and two tasks, so this tests a mechanism, not every LLM.");
-	const steps = [["Pipeline built and tested", true], ["Lab GPU access", false], ["All training runs", false], ["Analysis", false]];
+		"40 seconds. The whole pipeline, from data preparation through training to evaluation, is built, and a smoke run on the 1B model has passed. " +
+		"Every run is one config file and resumes where it stopped. As soon as lab machines are granted, all trainings start, and results can be analysed as they come in. " +
+		"The full grid is 96 adapters: 36 for the dose-response and 60 for the recursion; extensions depend on the resources. Scope: one 3B model and two tasks, so this tests a mechanism, not every LLM.");
+	const steps = [["Pipeline built, smoke run passed", true], ["Lab GPU access", false], ["All training runs", false], ["Analysis", false]];
 	const tx = 1.2, step = 2.4, ty = 2.3;
 	seg(s, tx, ty, tx + step * 3, ty, C.accent4, 2.5);
 	steps.forEach(([t, done], i) => {
@@ -442,9 +487,9 @@ function slide(master, title, notes) {
 	box(s, { x: 0.5, y: 3.75, w: 9.0, h: 1.05, fill: { color: C.background2 } });
 	txt(s, [
 		{ text: "Core: ", options: { bold: true, color: C.accent1 } },
-		{ text: "dose-response, generations, one mitigation.   ", options: {} },
+		{ text: "dose-response and generations (replace and accumulate) on both tasks.   ", options: {} },
 		{ text: "If resources allow: ", options: { bold: true, color: C.accent2 } },
-		{ text: "accumulate vs replace on both tasks, adapter ranks 4 and 64, more mitigations." },
+		{ text: "adapter ranks 4 and 64, mitigations." },
 	], { x: 0.75, y: 3.85, w: 8.5, h: 0.85, fontSize: 13, valign: "middle" });
 }
 
@@ -452,7 +497,7 @@ function slide(master, title, notes) {
 {
 	const s = slide("DARK", null,
 		"30 seconds. The bigger question behind all this: will AI keep improving at its current pace, or will relying on AI-generated text instead of human writing " +
-		"create a bottleneck that is hard to get around? My thesis measures one small piece of that. End here; take questions.");
+		"create a bottleneck that is hard to get around? This thesis measures one small piece of that. End here; take questions.");
 	txt(s, "Will AI keep its curve, or will learning from its own output become the bottleneck?",
 		{ x: 0.6, y: 1.3, w: 5.2, h: 2.6, fontSize: 28, bold: true, color: C.background1 });
 	const ox = 6.2, oy = 4.3;

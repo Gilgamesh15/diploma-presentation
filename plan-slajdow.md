@@ -19,8 +19,9 @@ prelegenta: `build-deck.js` (jedna sekcja na slajd). Uwagi autora: `prompt.txt`.
 | 12 | Trzy miary | 3 wiersze | 0:40 |
 | 13 | Hipoteza: różnorodność spada przed wynikiem w zadaniu | szkic wykresu | 0:50 |
 | 14 | Mitygacja: liczy się odzyskanie połowy straty | paski przed/po | 0:40 |
-| 15 | Setup gotowy: start zaraz po przydziale GPU w labie | oś czasu + core / jeśli zasoby pozwolą | 0:40 |
-| 16 | Otwarte pytanie: czy AI utrzyma krzywą, czy dane z AI staną się wąskim gardłem | rozwidlona krzywa | 0:30 |
+| 15 | Infrastruktura (diploma-thesis/): .env.experiment → make_configs.py → 48 configów → main.py; moduły src/; 96 adapterów | config + skrypty + moduły | 0:40 |
+| 16 | Setup gotowy: start zaraz po przydziale GPU w labie | oś czasu + core / jeśli zasoby pozwolą | 0:40 |
+| 17 | Otwarte pytanie: czy AI utrzyma krzywą, czy dane z AI staną się wąskim gardłem | rozwidlona krzywa | 0:30 |
 
-Suma ≈ 11:10. Ranki 4/64 i dodatkowe mitygacje są oznaczone „if resources allow”.
+Suma ≈ 11:50. Ranki 4/64 i dodatkowe mitygacje są oznaczone „if resources allow”.
 Fakt na slajdzie 6: 24,3 mln z 3,21 mld = 0,76% (z config.json Llama-3.2-3B-Instruct, r=16, 7 projekcji).
